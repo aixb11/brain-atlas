@@ -1,0 +1,6 @@
+# Only the website itself goes online. Personal and local-only files stay here.
+Media/
+.claude/
+Open Brain Atlas.cmd
+*.json.bak
+brain-atlas-backup-*.json

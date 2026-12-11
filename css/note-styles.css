@@ -1,0 +1,235 @@
+/* How notes LOOK. Notes are stored as plain Markdown, so everything here can be
+   changed at any time without touching a single note.
+
+   Three independent settings combine:
+     data-theme      on .note-sheet : paper | dark          (Settings > Note background)
+     --note-accent   on :root       : one accent colour      (Settings > Accent colour)
+     data-note-style on <body>      : clean | textbook | notebook | compact
+*/
+
+/* ---------- Colour sets for the two backgrounds ---------- */
+.note-sheet {
+  --n-bg: #f6f8fb;
+  --n-surface: #ffffff;
+  --n-text: #1c2431;
+  --n-muted: #556074;
+  --n-line: #d6dde7;
+  --n-head: color-mix(in srgb, var(--note-accent) 88%, #000);
+  --n-soft: color-mix(in srgb, var(--note-accent) 9%, #fff);
+  --n-mark: var(--note-accent);
+  color-scheme: light;
+  color: var(--n-text);
+  background: var(--n-bg);
+  border-radius: 16px;
+  padding: 0 0 18px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.note-sheet[data-theme="dark"] {
+  --n-bg: #0f1a2b;
+  --n-surface: #15233a;
+  --n-text: #e9eef6;
+  --n-muted: #a9b6ca;
+  --n-line: #2f4363;
+  --n-head: color-mix(in srgb, var(--note-accent) 55%, #fff);
+  --n-soft: color-mix(in srgb, var(--note-accent) 18%, #0f1a2b);
+  --n-mark: color-mix(in srgb, var(--note-accent) 60%, #fff);
+  color-scheme: dark;
+  border: 1px solid var(--line);
+}
+
+/* ---------- Banner (note title) ---------- */
+.sheet-banner {
+  background: var(--note-accent);
+  color: var(--note-accent-ink);
+  padding: 20px 26px 18px;
+}
+.sheet-title { margin: 0; font-size: 1.75rem; line-height: 1.15; font-weight: 760; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.sheet-where { margin: 6px 0 0; font-size: 0.9375rem; opacity: 0.85; }
+.sheet-meta { margin: 18px 26px 0; color: var(--n-muted); font-size: 0.8125rem; }
+.note-sheet .empty-block { color: var(--n-muted); }
+.note-sheet > .note-body { padding: 22px 26px 0; }
+@media (max-width: 600px) {
+  .sheet-banner { padding: 16px 18px 14px; }
+  .sheet-title { font-size: 1.45rem; }
+  .note-sheet > .note-body { padding: 18px 18px 0; }
+  .sheet-meta { margin: 16px 18px 0; }
+}
+
+/* ---------- Note content ---------- */
+.note-sheet .toastui-editor-contents {
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--n-text);
+}
+.note-sheet .toastui-editor-contents p { margin: 0 0 0.8em; color: var(--n-text); }
+.note-sheet .toastui-editor-contents > :first-child,
+.note-sheet .sheet-col > :first-child { margin-top: 0; }
+
+/* Section heading (##) and sub-heading (###) */
+.note-sheet .toastui-editor-contents h1,
+.note-sheet .toastui-editor-contents h2,
+.note-sheet .toastui-editor-contents h3,
+.note-sheet .toastui-editor-contents h4 { color: var(--n-head); border: 0; line-height: 1.25; padding: 0; }
+.note-sheet .toastui-editor-contents h1 { font-size: 1.5em; font-weight: 760; margin: 1.1em 0 0.45em; }
+.note-sheet .toastui-editor-contents h2 {
+  font-size: 1.22em; font-weight: 760; letter-spacing: 0.01em;
+  margin: 1.3em 0 0.5em; padding-bottom: 0.25em;
+  border-bottom: 2px solid color-mix(in srgb, var(--n-head) 35%, transparent);
+}
+.note-sheet .toastui-editor-contents h3 { font-size: 1.04em; font-weight: 700; margin: 1em 0 0.3em; }
+
+/* Key terms (bold) */
+.note-sheet .toastui-editor-contents strong { color: var(--n-head); font-weight: 700; }
+.note-sheet .toastui-editor-contents a { color: var(--n-head); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Lists: small squares like a study sheet; hollow for sub-points */
+.note-sheet .toastui-editor-contents ul,
+.note-sheet .toastui-editor-contents ol { color: var(--n-text); margin: 0 0 0.9em; padding-left: 1.3em; }
+.note-sheet .toastui-editor-contents li { margin: 0.2em 0; }
+.note-sheet .toastui-editor-contents ul > li::before {
+  background: var(--n-mark); border-radius: 1px; width: 6px; height: 6px; margin-top: 0.7em; margin-left: -15px;
+}
+.note-sheet .toastui-editor-contents ul ul > li::before { background: transparent; border: 1.5px solid var(--n-mark); width: 6px; height: 6px; }
+.note-sheet .toastui-editor-contents ol > li::before { color: var(--n-head); font-weight: 650; }
+
+/* Highlighted box (> quote) */
+.note-sheet .toastui-editor-contents blockquote {
+  margin: 0 0 1em; padding: 0.7em 1em; border: 0; border-left: 4px solid var(--n-mark);
+  background: var(--n-soft); border-radius: 10px; color: var(--n-text);
+}
+.note-sheet .toastui-editor-contents blockquote p { color: var(--n-text); }
+.note-sheet .toastui-editor-contents blockquote > :last-child { margin-bottom: 0; }
+
+/* Figures */
+.note-sheet .sheet-figure {
+  margin: 0.4em 0 1.1em; padding: 12px; text-align: center;
+  background: var(--n-surface); border: 1px solid var(--n-line); border-radius: 14px;
+  break-inside: avoid;
+}
+.note-sheet .sheet-figure img { max-width: 100%; height: auto; border-radius: 8px; margin: 0; display: inline-block; }
+.note-sheet .sheet-figure figcaption { margin-top: 8px; font-size: 0.875em; color: var(--n-muted); text-align: left; }
+.note-sheet .toastui-editor-contents img { max-width: 100%; height: auto; border-radius: 8px; }
+
+/* Tables */
+.note-sheet .toastui-editor-contents table { border-collapse: collapse; margin: 0 0 1.1em; font-size: 0.94em; display: block; max-width: 100%; overflow-x: auto; }
+.note-sheet .toastui-editor-contents table th,
+.note-sheet .toastui-editor-contents table td { border: 1px solid var(--n-line); padding: 7px 12px; color: var(--n-text); background: transparent; }
+.note-sheet .toastui-editor-contents table th { background: var(--n-soft); color: var(--n-head); font-weight: 700; }
+
+.note-sheet .toastui-editor-contents code { background: var(--n-soft); color: var(--n-text); border-radius: 4px; padding: 0.1em 0.35em; }
+.note-sheet .toastui-editor-contents pre { background: var(--n-surface); border: 1px solid var(--n-line); border-radius: 10px; }
+.note-sheet .toastui-editor-contents pre code { background: none; }
+.note-sheet .toastui-editor-contents hr { border-top: 1px solid var(--n-line); margin: 1.4em 0; }
+
+/* ---------- Two columns (wide screens only; phones always show one) ---------- */
+.note-sheet .sheet-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 34px; }
+.note-sheet .sheet-auto-cols { column-count: 2; column-gap: 34px; }
+.note-sheet .sheet-auto-cols > * { break-inside: avoid-column; }
+.note-sheet .sheet-auto-cols > h2, .note-sheet .sheet-auto-cols > h3 { break-after: avoid-column; }
+.note-sheet .sheet-auto-cols > h2:first-child { margin-top: 0; }
+
+/* ---------- Sources ---------- */
+.sheet-sources { margin: 26px 26px 0; padding-top: 16px; border-top: 2px solid color-mix(in srgb, var(--n-head) 35%, transparent); }
+.sheet-sources h2, .sources-edit h2 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 760; color: var(--n-head); }
+@media (max-width: 600px) { .sheet-sources { margin: 22px 18px 0; } }
+.source-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.source { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+.source + .source { border-top: 1px solid var(--n-line); }
+.source-icon {
+  display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 9px;
+  background: var(--n-soft); color: var(--n-head);
+}
+.source-icon .ic { width: 18px; height: 18px; }
+.source-main { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.source-title { font-weight: 650; color: var(--n-text); overflow-wrap: anywhere; }
+a.source-title { color: var(--n-head); text-decoration: none; }
+a.source-title:hover { text-decoration: underline; }
+.source-ext { width: 14px; height: 14px; margin-left: 5px; vertical-align: -2px; opacity: 0.7; }
+.source-meta { font-size: 0.8125rem; color: var(--n-muted); }
+.source-comment { margin: 2px 0 0; font-size: 0.9375rem; color: var(--n-text); }
+.source-tools { display: flex; flex: none; }
+.note-sheet .icon-btn { color: var(--n-muted); }
+.note-sheet .icon-btn:hover { background: var(--n-soft); color: var(--n-text); }
+
+/* ---------- Editing ---------- */
+.note-sheet.editing { padding: 0 0 20px; }
+.sources-edit { margin: 22px 22px 0; padding-top: 14px; border-top: 2px solid color-mix(in srgb, var(--n-head) 35%, transparent); }
+.sources-edit .muted { color: var(--n-muted); margin: 0 0 10px; }
+.sources-edit .btn-add { color: var(--n-muted); border-color: var(--n-line); }
+.sources-edit .btn-add:hover { background: var(--n-soft); color: var(--n-text); }
+.source-form { display: grid; gap: 2px; padding: 14px; margin: 6px 0; background: var(--n-surface); border: 1px solid var(--n-line); border-radius: 12px; }
+.source-form .field > span { color: var(--n-muted); }
+.source-form .input { background: var(--n-bg); border-color: var(--n-line); color: var(--n-text); }
+.source-form .btn:not(.btn-primary) { background: transparent; color: var(--n-text); border-color: var(--n-line); }
+.field-pair { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 10px; }
+@media (max-width: 520px) { .field-pair { grid-template-columns: 1fr; } .sources-edit { margin: 18px 14px 0; } }
+
+.edit-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
+.edit-bar-label { font-size: 0.875rem; font-weight: 650; color: var(--muted); }
+.edit-hint { font-size: 0.8125rem; color: var(--muted); flex: 1 1 220px; }
+.edit-bar-spacer { flex: 0 0 0; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.seg-btn { min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.9375rem; }
+.seg-btn[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+/* The editor box inside the sheet */
+.editor-host .toastui-editor-defaultUI { border: 0; border-radius: 0; background: var(--n-bg); }
+.editor-host .toastui-editor-defaultUI-toolbar {
+  background: var(--n-surface); border-bottom: 1px solid var(--n-line); border-radius: 0;
+  flex-wrap: wrap; height: auto; padding: 4px 8px;
+}
+.editor-host .toastui-editor-main,
+.editor-host .toastui-editor-ww-container,
+.editor-host .toastui-editor-md-container { background: var(--n-bg); }
+.editor-host .toastui-editor-mode-switch { background: var(--n-surface); border-top: 1px solid var(--n-line); }
+.editor-host .toastui-editor-ww-container .toastui-editor-contents { padding: 20px 24px; }
+.editor-host .ProseMirror { min-height: 320px; }
+@media (max-width: 600px) { .editor-host .toastui-editor-ww-container .toastui-editor-contents { padding: 14px; } }
+
+/* Building-blocks row above the editor */
+.block-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 10px 12px; background: var(--n-soft); border-bottom: 1px solid var(--n-line);
+}
+.block-bar-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--n-muted); margin-right: 2px; }
+.block-bar .tb-text {
+  min-height: 36px; padding: 0 12px; border-radius: 9px;
+  border: 1px solid var(--n-line); background: var(--n-surface); color: var(--n-head);
+  font: 600 0.875rem/1 var(--font); cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, border-color .15s;
+}
+.block-bar .tb-text:hover { border-color: var(--n-mark); }
+.block-bar .tb-text:active { background: var(--n-soft); }
+@media (pointer: coarse) { .block-bar .tb-text { min-height: 44px; } }
+@media (max-width: 600px) {
+  .block-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .block-bar::-webkit-scrollbar { display: none; }
+  .block-bar .tb-text { flex: none; }
+}
+
+/* "Next column" marker, visible only while editing */
+.editor-host .toastui-editor-contents h6 {
+  margin: 1.2em 0; padding: 4px 0; border: 0; border-top: 2px dashed var(--n-mark);
+  color: var(--n-muted); font: 600 0.75rem/1.4 var(--font); text-align: center;
+}
+/* The caption line under a figure while editing */
+.editor-host .toastui-editor-contents p:has(> img) + p > em:only-child,
+.editor-host .toastui-editor-contents p:has(> img) > em:last-child { color: var(--n-muted); }
+
+/* ---------- Text styles (Settings > Note style) ---------- */
+[data-note-style="textbook"] .note-sheet .toastui-editor-contents { font-family: var(--font-serif); font-size: 1.13rem; line-height: 1.72; }
+[data-note-style="textbook"] .note-sheet .toastui-editor-contents :is(h1, h2, h3) { font-family: var(--font); }
+
+[data-note-style="notebook"] .note-sheet > .note-body .toastui-editor-contents {
+  --rule: 1.75rem;
+  line-height: var(--rule);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), color-mix(in srgb, var(--n-mark) 22%, transparent) calc(var(--rule) - 1px) var(--rule));
+  background-position: 0 0.35rem;
+}
+[data-note-style="notebook"] .note-sheet .toastui-editor-contents p { margin-bottom: var(--rule); }
+
+[data-note-style="compact"] .note-sheet .toastui-editor-contents { font-size: 0.95rem; line-height: 1.5; }
+[data-note-style="compact"] .note-sheet .toastui-editor-contents p { margin-bottom: 0.5em; }
+[data-note-style="compact"] .note-sheet .toastui-editor-contents h2 { margin-top: 0.9em; }

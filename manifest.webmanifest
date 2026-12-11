@@ -1,0 +1,11 @@
+{
+  "name": "Brain Atlas",
+  "short_name": "Brain Atlas",
+  "description": "My notes on the human brain, organised on a 3D brain.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1727",
+  "theme_color": "#0d1727",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

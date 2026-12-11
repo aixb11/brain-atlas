@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1727">
+  <title>Brain Atlas</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Brain Atlas">
+  <link rel="stylesheet" href="vendor/toastui/toastui-editor.css">
+  <link rel="stylesheet" href="vendor/toastui/toastui-editor-dark.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/note-styles.css">
+</head>
+<body data-note-style="clean">
+  <a class="skip-link" href="#panel">Skip to notes</a>
+
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Brain Atlas, whole brain view">Brain Atlas</a>
+    <button class="search-trigger" id="btn-search" type="button">
+      <span class="ic-slot" data-icon="search"></span>
+      <span class="search-trigger-text">Search notes</span>
+      <kbd>/</kbd>
+    </button>
+    <nav class="top-actions" aria-label="Tools">
+      <button class="tool" id="btn-parts" type="button">
+        <span class="ic-slot" data-icon="list"></span><span class="tool-text">All parts</span>
+      </button>
+      <button class="tool" id="btn-points" type="button" aria-pressed="false">
+        <span class="ic-slot" data-icon="pin"></span><span class="tool-text">Edit points</span>
+      </button>
+      <button class="tool sync-btn" id="btn-sync" type="button" hidden aria-label="Sync">
+        <span class="ic-slot" data-icon="cloud"></span>
+      </button>
+      <button class="tool" id="btn-menu" type="button" aria-label="Settings and backup">
+        <span class="ic-slot" data-icon="menu"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="stage" class="stage">
+    <div id="pins" class="pins" aria-label="Brain parts"></div>
+    <div id="tip" class="tip" hidden></div>
+    <div id="loader" class="loader" role="status">
+      <p class="loader-text">Loading the 3D brain</p>
+      <div class="loader-bar"><span id="loader-fill"></span></div>
+    </div>
+    <p id="hint" class="hint" hidden>
+      <span>Drag to rotate</span><span>Scroll or pinch to zoom</span><span>Right-drag or two fingers to move</span>
+    </p>
+  </main>
+
+  <div id="points-banner" class="points-banner" hidden role="status">
+    <p id="points-banner-text">Drag a point to move it, or tap the brain to add a new one.</p>
+    <button type="button" class="btn btn-primary" id="btn-points-done">Done</button>
+  </div>
+
+  <aside id="panel" class="panel" tabindex="-1" hidden>
+    <div id="panel-body" class="panel-body"></div>
+  </aside>
+
+  <dialog id="dlg" class="dlg"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
