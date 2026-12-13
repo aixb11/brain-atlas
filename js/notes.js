@@ -12,7 +12,7 @@
 
 import { Editor } from '../vendor/toastui/toastui-editor.bundle.js';
 import * as store from './store.js';
-import { h } from './dom.js';
+import { h, icon } from './dom.js';
 
 export const COLUMN_BREAK = 'Next column';
 const CAPTION_PLACEHOLDER = 'Figure: describe this image';
@@ -173,6 +173,8 @@ export function mountEditor(el, markdown, { onChange, theme = 'paper' }) {
     return true;
   });
 
+  addQuickBar(el, editorEl, editor, theme, pickFigure);
+
   function pickFigure() {
     const input = h('input', { type: 'file', accept: 'image/*' });
     input.addEventListener('change', async () => {
@@ -185,4 +187,78 @@ export function mountEditor(el, markdown, { onChange, theme = 'paper' }) {
   }
 
   return editor;
+}
+
+// ---------------------------------------------------------------------------
+// Phone formatting bar: while typing on a phone, the most used buttons sit
+// just above the on-screen keyboard, so there is no need to scroll back up.
+// ---------------------------------------------------------------------------
+const PHONE = '(max-width: 760px), (pointer: coarse)';
+
+function addQuickBar(host, editorEl, editor, theme, pickFigure) {
+  const items = [
+    ['B', 'Bold / key term', () => editor.exec('bold'), 'qb-bold'],
+    ['I', 'Italic', () => editor.exec('italic'), 'qb-italic'],
+    ['S', 'Strike through', () => editor.exec('strike'), 'qb-strike'],
+    ['Section', 'Section heading', () => editor.exec('heading', { level: 2 })],
+    ['Sub', 'Sub-heading', () => editor.exec('heading', { level: 3 })],
+    ['• List', 'Bullet list', () => editor.exec('bulletList')],
+    ['1. List', 'Numbered list', () => editor.exec('orderedList')],
+    ['Box', 'Highlighted box', () => editor.exec('blockQuote')],
+    ['Figure', 'Add an image with a caption', () => pickFigure()],
+  ];
+  const bar = h('div', { class: 'quick-bar', role: 'toolbar', 'aria-label': 'Formatting', 'data-theme': theme === 'dark' ? 'dark' : 'paper', hidden: '' });
+  const scroller = h('div', { class: 'quick-bar-scroll' });
+  for (const [label, title, run, cls] of items) {
+    const b = h('button', { type: 'button', class: `qb-btn ${cls || ''}`, title, 'aria-label': title }, label);
+    keepFocus(b);
+    b.addEventListener('click', () => { run(); refocus(); });
+    scroller.append(b);
+  }
+  const done = h('button', { type: 'button', class: 'qb-btn qb-done', title: 'Hide the keyboard', 'aria-label': 'Hide the keyboard' }, icon('down'), h('span', { class: 'qb-done-text' }, 'Hide'));
+  keepFocus(done);
+  done.addEventListener('click', () => { document.activeElement?.blur(); hide(); });
+  bar.append(scroller, done);
+  document.body.append(bar);
+
+  function keepFocus(b) {
+    // Pressing a button must not take the cursor (and the keyboard) away from the note.
+    b.addEventListener('pointerdown', (e) => e.preventDefault());
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+  }
+  function refocus() { if (!editorEl.contains(document.activeElement)) editor.focus(); }
+
+  const vv = window.visualViewport;
+  function place() {
+    if (bar.hidden) return;
+    // Sit on top of the keyboard: the visible area can be smaller than the page.
+    const gap = vv ? Math.max(0, window.innerHeight - (vv.offsetTop + vv.height)) : 0;
+    bar.style.transform = `translateY(${-gap}px)`;
+  }
+  function show() {
+    if (!matchMedia(PHONE).matches || !host.isConnected) return;
+    bar.hidden = false;
+    document.body.classList.add('quick-bar-on');
+    place();
+  }
+  function hide() {
+    bar.hidden = true;
+    document.body.classList.remove('quick-bar-on');
+  }
+
+  editorEl.addEventListener('focusin', show);
+  editorEl.addEventListener('focusout', () => setTimeout(() => {
+    if (!editorEl.contains(document.activeElement)) hide();
+  }, 150));
+  vv?.addEventListener('resize', place);
+  vv?.addEventListener('scroll', place);
+
+  const destroy = editor.destroy.bind(editor);
+  editor.destroy = () => {
+    vv?.removeEventListener('resize', place);
+    vv?.removeEventListener('scroll', place);
+    hide();
+    bar.remove();
+    destroy();
+  };
 }

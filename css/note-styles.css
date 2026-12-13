@@ -174,7 +174,10 @@ a.source-title:hover { text-decoration: underline; }
 .seg-btn { min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.9375rem; }
 .seg-btn[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
-/* The editor box inside the sheet */
+/* The editor box inside the sheet.
+   The editor gives its writing area a high z-index; "isolate" keeps that inside
+   the box, so the note text scrolls under the title bar instead of over it. */
+.editor-host { isolation: isolate; }
 .editor-host .toastui-editor-defaultUI { border: 0; border-radius: 0; background: var(--n-bg); }
 .editor-host .toastui-editor-defaultUI-toolbar {
   background: var(--n-surface); border-bottom: 1px solid var(--n-line); border-radius: 0;
@@ -208,6 +211,38 @@ a.source-title:hover { text-decoration: underline; }
   .block-bar::-webkit-scrollbar { display: none; }
   .block-bar .tb-text { flex: none; }
 }
+
+/* Phone formatting bar: sits right above the on-screen keyboard while typing */
+.quick-bar {
+  --qb-bg: #ffffff; --qb-line: #d7dee8; --qb-text: #1c2431; --qb-btn: #f1f4f8;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--qb-bg); border-top: 1px solid var(--qb-line);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
+}
+.quick-bar[hidden] { display: none; }
+.quick-bar[data-theme="dark"] { --qb-bg: #0f1a2b; --qb-line: #263850; --qb-text: #e9eef6; --qb-btn: #17263c; }
+.quick-bar-scroll {
+  display: flex; gap: 6px; flex: 1; min-width: 0;
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.quick-bar-scroll::-webkit-scrollbar { display: none; }
+.qb-btn {
+  flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--qb-line); background: var(--qb-btn); color: var(--qb-text);
+  font: 600 0.9375rem/1 var(--font); white-space: nowrap; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.qb-btn:active { background: var(--qb-line); }
+.qb-bold { font-weight: 800; }
+.qb-italic { font-style: italic; font-family: var(--font-serif, Georgia, serif); }
+.qb-strike { text-decoration: line-through; }
+.qb-done { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; color: var(--qb-text); background: transparent; }
+.qb-done .ic { width: 18px; height: 18px; display: inline-flex; }
+.qb-done .ic svg { width: 100%; height: 100%; }
+/* Keep the last lines of the note clear of the bar */
+.quick-bar-on .editor-host .ProseMirror { padding-bottom: 72px; }
 
 /* "Next column" marker, visible only while editing */
 .editor-host .toastui-editor-contents h6 {
