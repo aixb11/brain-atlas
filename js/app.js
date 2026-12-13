@@ -813,6 +813,18 @@ async function openMenu() {
           '. Licensed ',
           h('a', { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener' }, 'CC BY 4.0'),
           '. Simplified and compressed for the web.'),
+        h('p', { class: 'muted small' },
+          '3D spinal cord: "Spinal Cord, Male" (3DPX-021018) by the Human Reference Atlas (HRA), built from Visible Human Male data (National Library of Medicine), via ',
+          h('a', { href: 'https://3d.nih.gov/entries/21018', target: '_blank', rel: 'noopener' }, 'NIH 3D'),
+          '. Licensed ',
+          h('a', { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener' }, 'CC BY 4.0'),
+          '.'),
+        h('p', { class: 'muted small' },
+          '3D vertebrae: "Spine_Human Skeleton" (3DPX-016835) by My Segmenter, via ',
+          h('a', { href: 'https://3d.nih.gov/entries/16835', target: '_blank', rel: 'noopener' }, 'NIH 3D'),
+          '. Licensed ',
+          h('a', { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener' }, 'CC BY 4.0'),
+          '. Simplified and fitted around the spinal cord.'),
         h('p', { class: 'muted small' }, 'Built with three.js and TOAST UI Editor (both MIT licence).')),
     ];
   });

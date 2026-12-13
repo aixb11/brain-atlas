@@ -68,4 +68,23 @@ export const DEFAULT_PARTS = [
     location: 'Centre of the brain, above the brainstem, on both sides of the third ventricle.',
     subs: ['Sensory relay nuclei', 'Lateral geniculate nucleus', 'Medial geniculate nucleus', 'Pulvinar'],
   },
+  {
+    id: 'spinal-cord', name: 'Spinal cord', color: '#5ad1e6', deep: true,
+    meshPattern: 'spinal_cord', anchorPattern: '^(sixth|seventh)_thoracic_spinal_cord_segment$',
+    viewRadius: 3.3,
+    function: 'Carries sensory signals up to the brain and motor commands down to the body; runs reflexes on its own; holds the circuits for walking rhythm and many automatic functions.',
+    location: 'Inside the vertebral canal of the spine, from the medulla oblongata at the base of the skull down to about the first or second lumbar vertebra.',
+    subs: ['Cervical segments (C1 to C8)', 'Thoracic segments (T1 to T12)', 'Lumbar segments (L1 to L5)', 'Sacral segments (S1 to S5)', 'Grey matter and horns', 'White matter tracts', 'Spinal nerves and reflexes'],
+  },
+  {
+    id: 'vertebral-column', name: 'Vertebral column', color: '#e8c872',
+    meshPattern: '^[CTL]\\d+_vertebra', anchorPattern: '^L3_vertebra$',
+    anchorFromSide: true, viewRadius: 3.9,
+    function: 'Protects the spinal cord, holds the body upright and carries its weight, lets the trunk bend and twist, and anchors muscles and ribs.',
+    location: 'Down the back of the body, from the base of the skull to the pelvis: 7 cervical, 12 thoracic and 5 lumbar vertebrae, then the sacrum and coccyx.',
+    subs: ['Cervical vertebrae (C1 to C7)', 'Thoracic vertebrae (T1 to T12)', 'Lumbar vertebrae (L1 to L5)', 'Sacrum and coccyx', 'Intervertebral discs', 'Joints and ligaments'],
+  },
 ];
+
+/** Parts added after the first version. Each one is added once to existing atlases. */
+export const ADDED_PARTS = ['spinal-cord', 'vertebral-column'];

@@ -9,6 +9,7 @@ const V = (a) => new THREE.Vector3().fromArray(a);
 
 let renderer, scene, camera, controls, root, stageEl;
 let ready = false, dirty = true;
+let homeCentre = new THREE.Vector3(), homeHalf = { v: 1.12, h: 1.12 };   // what the starting view frames
 const meshes = [];                 // every visible piece of the brain
 const meshPart = new Map();        // mesh -> part id
 const partMeshes = new Map();      // part id -> [mesh]
@@ -33,6 +34,11 @@ function flesh(color, emissive = null, emissiveIntensity = 0) {
 }
 const baseMat = flesh(FLESH);
 const dimMat = flesh(new THREE.Color('#9b7a74'));
+const BONE = new THREE.Color('#eadfc8');
+const boneMat = new THREE.MeshPhysicalMaterial({ color: BONE, roughness: 0.62, metalness: 0, clearcoat: 0.15, clearcoatRoughness: 0.6 });
+const boneDimMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#8f877a'), roughness: 0.7, metalness: 0 });
+const restMat = (m) => (m.userData.bone ? boneMat : baseMat);
+const dimFor = (m) => (m.userData.bone ? boneDimMat : dimMat);
 const ghostMat = new THREE.MeshStandardMaterial({
   color: '#cfdcf3', roughness: 0.7, transparent: true, opacity: 0.09, depthWrite: false,
 });
@@ -79,7 +85,7 @@ export async function initBrain(stage, cbs) {
   controls.zoomToCursor = true;
   controls.screenSpacePanning = true;
   controls.minDistance = 0.5;
-  controls.maxDistance = 14;
+  controls.maxDistance = 40;
   controls.addEventListener('start', () => { tween = null; callbacks.onInteract?.(); });
   controls.addEventListener('change', () => { dirty = true; });
 
@@ -90,9 +96,30 @@ export async function initBrain(stage, cbs) {
 
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await new Promise((resolve, reject) =>
-    loader.load('assets/brain.glb', resolve, (e) => callbacks.onProgress?.(e.loaded, e.total || 3_411_608), reject));
+  // Brain and spinal cord come from the same atlas and share one body coordinate
+  // system (metres), so the cord lines up under the brainstem as it is.
+  const BRAIN = 3_411_608, CORD = 490_652, SPINE = 1_725_112;
+  let got = { brain: 0, cord: 0, spine: 0 };
+  const progress = () => callbacks.onProgress?.(got.brain + got.cord + got.spine, BRAIN + CORD + SPINE);
+  const load = (url, key) => new Promise((resolve, reject) =>
+    loader.load(url, resolve, (e) => { got[key] = e.loaded; progress(); }, reject));
+  const cordLoad = load('assets/spinal-cord.glb', 'cord').catch((err) => { console.warn('Spinal cord not loaded', err); return null; });
+  // The vertebrae were fitted around this cord beforehand, so they need no moving here.
+  const spineLoad = load('assets/spine.glb', 'spine').catch((err) => { console.warn('Spine not loaded', err); return null; });
+  const gltf = await load('assets/brain.glb', 'brain');
   setupModel(gltf.scene);
+  root.visible = false;               // stay hidden until everything is framed
+  const cord = await cordLoad;
+  if (cord) {
+    // The two atlas models are made from different people: lift the cord ~9 mm so
+    // its top (C1) meets the bottom of the medulla instead of leaving a gap.
+    cord.scene.position.set(0.0028, 0.0092, 0.0015);
+    addToModel(cord.scene);
+  }
+  const spine = await spineLoad;
+  if (spine) addToModel(spine.scene);
+  frameWhole();
+  root.visible = true;
   ready = true;
   resetView({ instant: true });
   dirty = true;
@@ -110,18 +137,7 @@ function setupModel(model) {
   pivot.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
   pivot.updateMatrixWorld(true);
 
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    let n = o;
-    while (n && !/^Allen_/.test(n.name)) n = n.parent;
-    const raw = (n?.name || o.name).replace(/^Allen_/, '');
-    o.userData.side = /_L$/.test(raw) ? 'L' : /_R$/.test(raw) ? 'R' : '';
-    o.userData.key = raw.replace(/_[LR]$/, '');
-    if (/ventricle|aqueduct|central_canal/.test(raw)) { o.visible = false; return; }
-    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
-    o.material = baseMat;
-    meshes.push(o);
-  });
+  registerMeshes(root);
 
   // Work out which way is front, left and up from the anatomy itself.
   const centre = (test) => {
@@ -137,6 +153,51 @@ function setupModel(model) {
   if (up.dot(stem) > 0) up.negate();
   camera.up.copy(up);
   homeDir = left.clone().multiplyScalar(0.84).addScaledVector(front, 0.34).addScaledVector(up, 0.36).normalize();
+}
+
+const PREFIX = /^(Allen|VH_M|SPINE)_/;
+function registerMeshes(obj) {
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    let n = o;
+    while (n && !PREFIX.test(n.name)) n = n.parent;
+    const raw = (n?.name || o.name).replace(PREFIX, '');
+    o.userData.bone = /^SPINE_/.test(n?.name || '');
+    o.userData.side = /_L$/.test(raw) ? 'L' : /_R$/.test(raw) ? 'R' : '';
+    o.userData.key = raw.replace(/_[LR]$/, '');
+    if (/ventricle|aqueduct|central_canal/.test(raw)) { o.visible = false; return; }
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    o.material = restMat(o);
+    meshes.push(o);
+  });
+}
+
+/** Add another model (same coordinates as the brain file) to the scene. */
+function addToModel(model) {
+  root.add(model);
+  root.updateMatrixWorld(true);
+  registerMeshes(model);
+}
+
+/** The starting view shows everything: brain and spinal cord. */
+function frameWhole() {
+  const box = new THREE.Box3();
+  meshes.forEach((m) => box.expandByObject(m));
+  box.getCenter(homeCentre);
+  // Height along "up", and how far it reaches sideways from the centre line.
+  let lo = Infinity, hi = -Infinity, side = 0;
+  const p = new THREE.Vector3();
+  for (const m of meshes) {
+    const b = new THREE.Box3().setFromObject(m);
+    for (let i = 0; i < 8; i++) {
+      p.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(homeCentre);
+      const v = p.dot(up);
+      lo = Math.min(lo, v); hi = Math.max(hi, v);
+      side = Math.max(side, p.addScaledVector(up, -v).length());
+    }
+  }
+  homeCentre.addScaledVector(up, (lo + hi) / 2);
+  homeHalf = { v: Math.max(1.12, (hi - lo) / 2), h: Math.max(1.12, side) };
 }
 
 function resize() {
@@ -226,13 +287,21 @@ function fitDistance(radius) {
   return Math.max(radius * H / (tanHalf * freeH), radius * H / (tanHalf * freeW));
 }
 
+/** Camera distance that fits something `halfV` tall and `halfH` wide (half sizes) into the free area. */
+function fitBox(halfV, halfH) {
+  const W = stageEl.clientWidth, H = Math.max(1, stageEl.clientHeight);
+  const freeW = Math.max(120, W - insetTo.x), freeH = Math.max(120, H - insetTo.y);
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  return Math.max(halfV * H / (tanHalf * freeH), halfH * H / (tanHalf * freeW));
+}
+
 // ---- Public: views -------------------------------------------------------------
 export function resetView({ instant = false } = {}) {
   focusedId = null;
   applyLook();
   if (!ready) return;
-  const dist = fitDistance(1.12);
-  flyTo(new THREE.Vector3(), homeDir.clone().multiplyScalar(dist), instant ? 0 : 950);
+  const dist = fitBox(homeHalf.v * 1.08, homeHalf.h * 0.9) + homeHalf.h * 0.5;
+  flyTo(homeCentre.clone(), homeCentre.clone().addScaledVector(homeDir, dist), instant ? 0 : 950);
 }
 
 export function focusPart(part) {
@@ -240,13 +309,15 @@ export function focusPart(part) {
   applyLook();
   if (!ready || !part) return;
   let target;
-  if (part.position) target = root.localToWorld(V(part.position));
+  const whole = part.viewRadius && partMeshes.get(part.id)?.length;   // long parts: frame all of it
+  if (whole) target = centreOf(partMeshes.get(part.id));
+  else if (part.position) target = root.localToWorld(V(part.position));
   else if (partMeshes.get(part.id)?.length) target = centreOf(partMeshes.get(part.id));
   else return;
   const dir = part.normal
     ? V(part.normal).transformDirection(root.matrixWorld)
     : camera.position.clone().sub(controls.target).normalize();
-  const dist = fitDistance(part.deep ? 0.85 : 0.82);
+  const dist = fitDistance(part.viewRadius || (part.deep ? 0.85 : 0.82));
   flyTo(target, target.clone().addScaledVector(dir, dist));
 }
 
@@ -280,11 +351,11 @@ function applyLook() {
     const part = pid && partsById.get(pid);
     if (focused) {
       if (pid === focusedId) m.material = tint(part.color, 0.62);
-      else m.material = ghost ? ghostMat : dimMat;
+      else m.material = ghost ? ghostMat : dimFor(m);
     } else if (hoveredId && pid === hoveredId) {
       m.material = tint(part.color, 0.32);
     } else {
-      m.material = baseMat;
+      m.material = restMat(m);
     }
     m.renderOrder = m.material === ghostMat ? 1 : 0;
   }
@@ -306,7 +377,11 @@ export function computeAnchor(part) {
   const toLocal = (v) => root.worldToLocal(v.clone()).toArray().map((x) => +x.toFixed(6));
   if (part.deep) return { position: toLocal(c), normal: null };
   // Shoot a ray from outside the brain towards the part's centre; first hit on the part = surface.
-  const dir = c.clone().normalize();
+  // Parts below the brain (spinal cord) are approached from the side instead of from below.
+  let dir = c.clone().normalize();
+  if (part.anchorFromSide) {
+    dir = homeDir.clone().addScaledVector(up, -up.dot(homeDir)).normalize();   // the side seen at the start
+  }
   raycaster.set(c.clone().addScaledVector(dir, 4), dir.clone().negate());
   const hit = raycaster.intersectObjects(use, false)[0];
   if (!hit) return { position: toLocal(c), normal: null };

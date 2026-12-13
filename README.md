@@ -70,6 +70,8 @@ the notes themselves: they stay plain text (Markdown) that any program can read.
 | `js/` | The site's logic (one file per job; each starts with a comment explaining it) |
 | `js/seed.js` | The brain parts you start with |
 | `assets/brain.glb` | The 3D brain model |
+| `assets/spinal-cord.glb` | The 3D spinal cord, attached under the brain |
+| `assets/spine.glb` | The 3D vertebrae (C1 to L5), fitted around the spinal cord |
 | `vendor/` | Local copies of the two libraries used, so nothing depends on outside servers |
 | `js/sync.js` | Syncing with your private GitHub repository |
 | `sw.js` | Small helper that shows pasted images and keeps the site up to date |
@@ -81,5 +83,11 @@ the notes themselves: they stay plain text (Markdown) that any program can read.
 - 3D brain: "Brain, Male" (3DPX-020960), Human Reference Atlas, built from the
   Allen Human Brain Atlas, via NIH 3D (https://3d.nih.gov/entries/20960).
   Licensed CC BY 4.0. Simplified and compressed for the web.
+- 3D spinal cord: "Spinal Cord, Male" (3DPX-021018), Human Reference Atlas,
+  built from Visible Human Male data (National Library of Medicine), via NIH 3D
+  (https://3d.nih.gov/entries/21018). Licensed CC BY 4.0.
+- 3D vertebrae: "Spine_Human Skeleton" (3DPX-016835) by My Segmenter, via NIH 3D
+  (https://3d.nih.gov/entries/16835). Licensed CC BY 4.0. Simplified and fitted
+  around the spinal cord.
 - three.js (MIT licence): 3D drawing.
 - TOAST UI Editor 3.2 (MIT licence): note editor.

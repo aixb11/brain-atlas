@@ -10,7 +10,7 @@
 // Deleted items are kept with deleted:true so "Undo" works and future syncing
 // can tell a deletion apart from a missing item.
 
-import { DEFAULT_PARTS } from './seed.js';
+import { DEFAULT_PARTS, ADDED_PARTS } from './seed.js';
 
 const DB_NAME = 'brain-atlas';
 const DB_VERSION = 1;
@@ -74,22 +74,41 @@ export async function load() {
   }
   state.settings = (await idb.get('meta', 'settings')) || {};
   if (!(await idb.get('meta', 'seeded'))) await seed();
+  else await addNewParts();
+}
+
+/** One starting part with its sub-categories (fixed ids, so every device makes the same ones). */
+async function putDefault(p, order, stamp) {
+  const part = {
+    id: p.id, name: p.name, color: p.color, function: p.function, location: p.location,
+    deep: !!p.deep, meshPattern: p.meshPattern, anchorPattern: p.anchorPattern || null, position: null, normal: null,
+    order, createdAt: stamp, updatedAt: stamp,
+  };
+  if (p.viewRadius) part.viewRadius = p.viewRadius;
+  if (p.anchorFromSide) part.anchorFromSide = true;
+  await put('parts', part);
+  let so = 0;
+  for (const name of p.subs) await put('subs', { id: `${part.id}-${slug(name)}`, partId: part.id, name, order: so++, createdAt: stamp, updatedAt: stamp });
 }
 
 async function seed() {
   let order = 0;
-  for (const p of DEFAULT_PARTS) {
-    const part = {
-      id: p.id, name: p.name, color: p.color, function: p.function, location: p.location,
-      deep: !!p.deep, meshPattern: p.meshPattern, anchorPattern: p.anchorPattern || null, position: null, normal: null,
-      order: order++, createdAt: now(), updatedAt: now(),
-    };
-    await put('parts', part);
-    let so = 0;
-    // Fixed ids for the starting sub-categories, so every device starts identical.
-    for (const name of p.subs) await put('subs', { id: `${part.id}-${slug(name)}`, partId: part.id, name, order: so++, createdAt: now(), updatedAt: now() });
-  }
+  for (const p of DEFAULT_PARTS) await putDefault(p, order++, now());
+  await idb.put('meta', ADDED_PARTS, 'added-parts');
   await idb.put('meta', true, 'seeded');
+}
+
+/** Add parts that came with an update (e.g. the spinal cord) to an existing atlas, once. */
+async function addNewParts() {
+  const done = (await idb.get('meta', 'added-parts')) || [];
+  const todo = ADDED_PARTS.filter((id) => !done.includes(id));
+  if (!todo.length) return;
+  for (const id of todo) {
+    const p = DEFAULT_PARTS.find((x) => x.id === id);
+    // Skip if it is already here (e.g. it arrived from another device), or was deleted on purpose.
+    if (p && !state.parts.has(id)) await putDefault(p, nextOrder([...state.parts.values()]), now());
+  }
+  await idb.put('meta', [...done, ...todo], 'added-parts');
 }
 
 async function put(store, obj) {
